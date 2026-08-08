@@ -1,10 +1,26 @@
 {
-  "name": "bricks",
-  "version": "0.0.0",
-  "description": "Your Ember library's description here",
+  "name": "ember-bricks",
+  "version": "0.0.1",
+  "description": "A responsive, justified image grid component for Ember.",
+  "keywords": [
+    "ember",
+    "ember-bricks",
+    "image-grid",
+    "gallery",
+    "justified-layout",
+    "masonry",
+    "grid"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evoactivity/bricks.git"
+  },
   "license": "MIT",
   "author": "",
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -21,27 +37,22 @@
   ],
   "scripts": {
     "build": "tsdown",
-    "prepack": "tsdown",
-    "start": "tsdown --watch",
+    "build:test": "EMBER_ENV=test NODE_ENV=development vite build --mode development",
     "demo": "vite",
+    "format": "prettier --write .",
+    "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:eslint": "eslint . --cache",
     "lint:eslint:fix": "eslint . --fix",
-    "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\" --prefixColors auto && pnpm format",
-    "format": "prettier --write .",
     "lint:prettier": "prettier --check .",
-    "build:test": "EMBER_ENV=test NODE_ENV=development vite build --mode development",
-    "test:ci": "testem ci --file config/test/testem.cjs --port 0",
+    "lint:types": "ember-tsc --noEmit",
+    "prepack": "tsdown",
+    "start": "tsdown --watch",
     "test": "pnpm build:test && pnpm test:ci",
-    "lint:types": "ember-tsc --noEmit"
+    "test:ci": "testem ci --file config/test/testem.cjs --port 0"
   },
   "dependencies": {
     "decorator-transforms": "2.4.0"
-  },
-  "peerDependencies": {
-    "@glimmer/component": "^2.0.0",
-    "ember-modifier": ">= 4.0.0",
-    "ember-source": ">= 6.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "0.18.5",
@@ -72,18 +83,21 @@
     "qunit": "2.26.0",
     "qunit-dom": "3.5.0",
     "qunit-theme-ember": "1.0.0",
+    "release-plan": "^0.18.0",
     "testem": "3.17.0",
     "tsdown": "0.22.14",
     "typescript": "6.0.3",
     "vite": "8.2.1"
+  },
+  "peerDependencies": {
+    "@glimmer/component": "^2.0.0",
+    "ember-modifier": ">= 4.0.0",
+    "ember-source": ">= 6.0.0"
   },
   "engines": {
     "node": ">= 24"
   },
   "ember": {
     "edition": "octane"
-  },
-  "imports": {
-    "#src/*": "./src/*"
   }
 }
