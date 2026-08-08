@@ -1,0 +1,135 @@
+/**
+ * Demo-only styles. This file is not part of the published package (the
+ * `files` field ships `dist` and `src` only), so nothing here reaches
+ * consumers of the library.
+ */
+
+:root {
+  color-scheme: light dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.demo {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.demo header {
+  margin-bottom: 2rem;
+}
+
+.demo h1 {
+  margin: 0 0 0.5rem;
+}
+
+.demo h2 {
+  margin: 0 0 0.25rem;
+}
+
+.demo section {
+  margin-top: 2.5rem;
+}
+
+.demo section > p {
+  margin: 0 0 1rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.demo code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.demo figure {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.demo figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  color: white;
+  background: linear-gradient(transparent, rgb(0 0 0 / 65%));
+}
+
+.balance-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.playground-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.5rem;
+}
+
+.playground-controls .control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.playground-controls .control-label {
+  font-weight: 600;
+}
+
+.playground-controls .control-value {
+  min-width: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.playground-snippet {
+  margin: 0 0 1.5rem;
+}
+
+.playground-stage {
+  /* Width is set inline by the playground so the grid re-balances as it
+     changes; margin-inline keeps a narrowed stage from drifting. */
+  margin-inline: auto;
+}
+
+.demo-controls {
+  margin: 0 0 1rem;
+}
+
+.demo-controls button {
+  font: inherit;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+.demo-controls button:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}

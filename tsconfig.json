@@ -1,10 +1,16 @@
 {
   "extends": "@ember/library-tsconfig",
-  "include": ["src"],
+  "include": ["src", "tests", "demo-app"],
   "compilerOptions": {
-    "rootDir": "./src",
     "lib": ["esnext", "dom", "dom.iterable"],
-    "isolatedDeclarations": true,
-    "types": ["ember-source/types", "@glint/ember-tsc/types"]
+    "types": ["ember-source/types", "@glint/ember-tsc/types"],
+    // Type-check only. Declarations are produced by the build (tsdown, via
+    // tsconfig.build.json). Leaving declaration emit on here makes glint
+    // enforce declaration portability on app/test/demo code that never gets
+    // published, which surfaces as spurious TS2883 errors.
+    "declaration": false,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true
   }
 }

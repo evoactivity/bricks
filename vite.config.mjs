@@ -3,4 +3,9 @@ import { ember } from "@nullvoxpopuli/ember-vite";
 
 export default defineConfig({
   plugins: [ember({ babel: { configFile: "./config/test/babel.config.js" } })],
+  // Match the tsdown publish build: expose `.image-grid` as
+  // `styles.imageGrid` so the component reads the same key in both builds.
+  css: {
+    modules: { localsConvention: "camelCase" },
+  },
 });

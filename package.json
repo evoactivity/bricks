@@ -10,6 +10,8 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./bricks-grid.css": "./dist/bricks-grid.css",
+    "./bricks-grid-bem.css": "./dist/bricks-grid-bem.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
@@ -23,6 +25,7 @@
     "build": "tsdown",
     "prepack": "tsdown",
     "start": "tsdown --watch",
+    "demo": "vite",
     "lint:eslint": "eslint . --cache",
     "lint:eslint:fix": "eslint . --fix",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
@@ -39,6 +42,7 @@
   },
   "peerDependencies": {
     "@glimmer/component": "^2.0.0",
+    "ember-modifier": ">= 4.0.0",
     "ember-source": ">= 6.0.0"
   },
   "devDependencies": {
@@ -55,9 +59,11 @@
     "@nullvoxpopuli/ember-rolldown": "2.7.0",
     "@nullvoxpopuli/ember-vite": "1.1.0",
     "@nullvoxpopuli/eslint-configs": "5.5.0",
+    "@tsdown/css": "0.22.14",
     "@types/qunit": "2.19.14",
     "babel-plugin-ember-template-compilation": "4.0.0",
     "concurrently": "9.2.4",
+    "ember-modifier": "^4.3.0",
     "ember-qunit": "9.1.0",
     "ember-source": "7.0.0",
     "ember-strict-application-resolver": "0.1.1",

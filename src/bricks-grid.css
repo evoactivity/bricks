@@ -1,0 +1,47 @@
+/**
+ * Minimal, structural styles for using the balanceRows modifier on your own
+ * markup (the ImageGrid component ships its own scoped styles and needs none
+ * of this).
+ *
+ * Import it once in your app:
+ *
+ *   import "bricks/bricks-grid.css";
+ *
+ * then put class="bricks-grid" on the element the modifier is attached to.
+ * Every direct child is styled as an image cell by position, so no per-item
+ * classes are needed. Point the modifier's `selector` at whichever element you
+ * use (it defaults to "li"):
+ *
+ *   <ul class="bricks-grid" {{balanceRows images}}>
+ *     <li><img src={{...}} /></li>
+ *   </ul>
+ *
+ * Prefer explicit classes? Use "bricks/bricks-grid-bem.css" instead.
+ *
+ * Give each cell an aspect-ratio (from the image's own width / height) so it
+ * has a natural width before the modifier balances the row. Tune with the
+ * --row-height and --gap custom properties.
+ */
+.bricks-grid {
+  --row-height: 140px;
+  --gap: 0.5rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bricks-grid > * {
+  height: var(--row-height);
+  overflow: hidden;
+}
+
+.bricks-grid > * > img {
+  height: 100%;
+  width: auto;
+  min-width: 100%;
+  object-fit: cover;
+}
