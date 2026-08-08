@@ -42,7 +42,7 @@ export default class CssAndJs extends Component {
     </label>
 
     {{#if this.balanced}}
-      <ul class={{styles.imageGrid}} {{balanceRows images}}>
+      <ul class={{styles.imageGrid}} {{balanceRows}}>
         <Items />
       </ul>
     {{else}}

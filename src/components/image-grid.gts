@@ -88,10 +88,6 @@ export default class ImageGrid<Item = Image> extends Component<ImageGridSignatur
     }));
   }
 
-  get resolvedImages(): Image[] {
-    return this.resolvedItems.map((entry) => entry.image);
-  }
-
   // The @rowHeight / @gap args drive the CSS custom properties. Rendered
   // before ...attributes so a caller can still override via their own style.
   get gridStyle(): TrustedHTML {
@@ -109,7 +105,7 @@ export default class ImageGrid<Item = Image> extends Component<ImageGridSignatur
       class={{styles.imageGrid}}
       style={{this.gridStyle}}
       ...attributes
-      {{balanceRows this.resolvedImages preserve=@preserve aggressive=@aggressive}}
+      {{balanceRows preserve=@preserve aggressive=@aggressive}}
     >
       {{#each this.resolvedItems key="image.src" as |entry|}}
         <li style={{aspectRatio entry.image}}>

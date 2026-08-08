@@ -18,9 +18,9 @@ const SOURCES = [
 ];
 
 export default class UnknownDimensions extends Component {
-  // A tracked array so replacing an entry re-renders and re-balances the grid.
-  // The balance modifier keys off the array (not each item's fields), so we
-  // swap the whole entry in rather than mutating width/height on it.
+  // A tracked array so replacing an entry re-renders the grid: the new width
+  // and height give the item an aspect ratio, and the modifier reflows when it
+  // sees that style change in the DOM.
   images: Image[] = trackedArray<Image>(SOURCES.map((src) => ({ src })));
 
   measure = (event: Event): void => {

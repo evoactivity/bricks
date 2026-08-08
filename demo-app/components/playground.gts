@@ -69,7 +69,7 @@ export default class Playground extends Component {
   };
 
   <template>
-    <form class="playground-controls">
+    <form class="demo-form">
       <div class="control">
         <span class="control-label">Preserve</span>
         <label>

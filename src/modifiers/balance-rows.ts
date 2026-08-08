@@ -1,12 +1,10 @@
 import { type FunctionBasedModifier, modifier } from "ember-modifier";
 
-import type { Image } from "../image.ts";
-
 export type PreserveMode = "aspect-ratio" | "height";
 
 export interface BalanceRowsSignature {
   Args: {
-    Positional: [Image[]];
+    Positional: [];
     Named: {
       /** See PreserveMode. Defaults to "aspect-ratio". */
       preserve?: PreserveMode;
@@ -296,7 +294,7 @@ function applyRowStyles(
 }
 
 const balanceRows: FunctionBasedModifier<BalanceRowsSignature> = modifier<BalanceRowsSignature>(
-  (container, [images], named) => {
+  (container, _positional, named) => {
     const preserve = named.preserve ?? "aspect-ratio";
     const aggressive = named.aggressive ?? false;
     const selector = named.selector ?? "li";
@@ -308,82 +306,107 @@ const balanceRows: FunctionBasedModifier<BalanceRowsSignature> = modifier<Balanc
     const rows: HTMLElement[][] = [];
     const rowData: RowLayout[] = [];
 
+    // The modifier reads all of its geometry from the DOM, so it doesn't need
+    // the data — it re-runs from these observations instead:
+    // - childList: items added or removed
+    // - the container's own style: --row-height / --gap (e.g. via @rowHeight)
+    // - an item's style / width / height: a consumer resolving an image's
+    //   aspect ratio, for instance
+    // subtree reaches the items and their imgs. balance() disconnects while it
+    // writes item styles, so our own writes never feed back in.
+    const observe = () => {
+      mutationObserver.observe(container, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["style", "width", "height"],
+      });
+    };
+
     const balance = () => {
-      // Only direct children: the items must be the container's own flex
-      // children for the width math to hold, and scoping this way avoids
-      // matching a selector that also appears in a consumer's item content
-      // (e.g. a nested <li>). Exclude the sentinel too, since ":scope > div"
-      // or "*" would otherwise match it.
-      const listItems = Array.from(container.querySelectorAll(`:scope > ${selector}`)).filter(
-        (element) => element !== sentinel,
-      ) as HTMLElement[];
-      const [firstItem] = listItems;
+      // Stop observing while we write, then reconnect from the settled DOM, so
+      // the item widths and heights we set below can never retrigger us.
+      mutationObserver.disconnect();
 
-      if (!firstItem) return;
+      try {
+        // Only direct children: the items must be the container's own flex
+        // children for the width math to hold, and scoping this way avoids
+        // matching a selector that also appears in a consumer's item content
+        // (e.g. a nested <li>). Exclude the sentinel too, since ":scope > div"
+        // or "*" would otherwise match it.
+        const listItems = Array.from(container.querySelectorAll(`:scope > ${selector}`)).filter(
+          (element) => element !== sentinel,
+        ) as HTMLElement[];
+        const [firstItem] = listItems;
 
-      const { containerWidth, gapWidth } = measureContainer(container);
+        if (!firstItem) return;
 
-      // ResizeObserver also fires when our own height changes ripple back
-      // up to the container. Bail early if neither the width nor the item
-      // count has changed so those reruns are cheap no-ops.
-      if (containerWidth === lastWidth && listItems.length === lastCount) {
-        return;
+        const { containerWidth, gapWidth } = measureContainer(container);
+
+        // ResizeObserver also fires when our own height changes ripple back
+        // up to the container. Bail early if neither the width nor the item
+        // count has changed so those reruns are cheap no-ops.
+        if (containerWidth === lastWidth && listItems.length === lastCount) {
+          return;
+        }
+
+        lastWidth = containerWidth;
+        lastCount = listItems.length;
+
+        resetItemDimensions(listItems);
+
+        // read natural dimensions after reset — every item shares the same
+        // base height set in CSS
+        const baseHeight = firstItem.clientHeight;
+        const minRowHeight = parseFloat(getComputedStyle(firstItem).height) || 0;
+
+        // pack items into rows, then optionally rebalance so row sizes are
+        // near-equal
+        packRowsGreedily(listItems, containerWidth, gapWidth, rows);
+
+        if (aggressive && rows.length >= 2) {
+          redistributeRowsEvenly(listItems, rows);
+        }
+
+        // compute per-row layout (scale / scaledHeight).
+        //
+        // preserve: 'aspect-ratio' — the whole row grows or shrinks in
+        //   lockstep, keeping every image's natural ratio and letting row
+        //   heights vary between lines.
+        // preserve: 'height' — row heights stay pinned to the CSS value and
+        //   only widths stretch, so images get cropped via object-fit rather
+        //   than the grid growing vertically.
+        const preserveHeight = preserve === "height";
+        const clampToMinHeight = !preserveHeight && !aggressive;
+
+        computeRowLayouts(
+          rows,
+          containerWidth,
+          gapWidth,
+          baseHeight,
+          minRowHeight,
+          clampToMinHeight,
+          rowData,
+        );
+
+        const lastIndex = rowData.length - 1;
+        const { min: minScaledHeight, max: maxScaledHeight } = findScaledHeightExtrema(
+          rowData,
+          lastIndex,
+        );
+
+        const lastRowFill = shouldLastRowFill(
+          rowData[lastIndex],
+          maxScaledHeight,
+          containerWidth,
+          preserveHeight,
+          aggressive,
+        );
+
+        applyRowStyles(rowData, lastRowFill, minScaledHeight, preserveHeight, gapWidth);
+      } finally {
+        observe();
       }
-
-      lastWidth = containerWidth;
-      lastCount = images.length;
-
-      resetItemDimensions(listItems);
-
-      // read natural dimensions after reset — every item shares the same
-      // base height set in CSS
-      const baseHeight = firstItem.clientHeight;
-      const minRowHeight = parseFloat(getComputedStyle(firstItem).height) || 0;
-
-      // pack items into rows, then optionally rebalance so row sizes are
-      // near-equal
-      packRowsGreedily(listItems, containerWidth, gapWidth, rows);
-
-      if (aggressive && rows.length >= 2) {
-        redistributeRowsEvenly(listItems, rows);
-      }
-
-      // compute per-row layout (scale / scaledHeight).
-      //
-      // preserve: 'aspect-ratio' — the whole row grows or shrinks in
-      //   lockstep, keeping every image's natural ratio and letting row
-      //   heights vary between lines.
-      // preserve: 'height' — row heights stay pinned to the CSS value and
-      //   only widths stretch, so images get cropped via object-fit rather
-      //   than the grid growing vertically.
-      const preserveHeight = preserve === "height";
-      const clampToMinHeight = !preserveHeight && !aggressive;
-
-      computeRowLayouts(
-        rows,
-        containerWidth,
-        gapWidth,
-        baseHeight,
-        minRowHeight,
-        clampToMinHeight,
-        rowData,
-      );
-
-      const lastIndex = rowData.length - 1;
-      const { min: minScaledHeight, max: maxScaledHeight } = findScaledHeightExtrema(
-        rowData,
-        lastIndex,
-      );
-
-      const lastRowFill = shouldLastRowFill(
-        rowData[lastIndex],
-        maxScaledHeight,
-        containerWidth,
-        preserveHeight,
-        aggressive,
-      );
-
-      applyRowStyles(rowData, lastRowFill, minScaledHeight, preserveHeight, gapWidth);
     };
 
     // Observing the container directly trips Chrome's "ResizeObserver
@@ -427,38 +450,14 @@ const balanceRows: FunctionBasedModifier<BalanceRowsSignature> = modifier<Balanc
     // doesn't fire a spurious mutation notification.
     container.appendChild(sentinel);
 
-    // Run the initial balance synchronously from the modifier body so
-    // items are correctly sized on first paint with no flicker. The
-    // element is already in the DOM at this point, so clientWidth and
-    // clientHeight reads inside balance() are valid.
-    balance();
-
-    // ResizeObserver catches container width changes via the sentinel.
-    // MutationObserver catches new/removed list items that don't change
-    // the container height (e.g. an image added to a row with slack,
-    // which wouldn't otherwise trigger a resize and would leave the new
-    // item unstyled). The mutation observer callback also re-attaches
-    // the sentinel if something removed it (Glimmer only manages <li>
-    // children under {{#each}} so this shouldn't happen, but it's cheap
-    // insurance against the modifier silently stopping to work).
-    //
-    // Both observers fire once right after observe() is called with the
-    // element's current size/state — balance() no-ops those first calls
-    // via its width+count cache since we just ran it synchronously above.
-    const resizeObserver = new ResizeObserver(() => balance());
-
-    resizeObserver.observe(sentinel);
-
     const mutationObserver = new MutationObserver((records) => {
       if (sentinel.parentNode !== container) {
         container.appendChild(sentinel);
       }
 
-      // A change to the container's own style (e.g. --row-height / --gap set
-      // via @rowHeight / @gap) changes neither the width nor the item count,
-      // so the width+count cache would skip the re-balance. Clear it to force
-      // a fresh pass. The modifier only writes to the <li> children during
-      // balance, never to the container's style, so this can't self-trigger.
+      // An attribute change (a style / width / height on the container or an
+      // item) moves neither the container width nor the item count, so the
+      // width+count cache would skip the re-balance. Clear it to force a pass.
       if (records.some((record) => record.type === "attributes")) {
         lastWidth = -1;
       }
@@ -466,11 +465,13 @@ const balanceRows: FunctionBasedModifier<BalanceRowsSignature> = modifier<Balanc
       balance();
     });
 
-    mutationObserver.observe(container, {
-      childList: true,
-      attributes: true,
-      attributeFilter: ["style"],
-    });
+    const resizeObserver = new ResizeObserver(() => balance());
+
+    // Run the initial balance synchronously from the modifier body so items
+    // are correctly sized on first paint with no flicker. Its finally block
+    // connects the mutation observer.
+    balance();
+    resizeObserver.observe(sentinel);
 
     return () => {
       resizeObserver.disconnect();

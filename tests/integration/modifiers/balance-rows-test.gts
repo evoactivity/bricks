@@ -1,5 +1,6 @@
+import { tracked } from "@glimmer/tracking";
 import { htmlSafe } from "@ember/template";
-import { getRootElement, render } from "@ember/test-helpers";
+import { getRootElement, render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 
@@ -45,7 +46,7 @@ module("Integration | Modifier | balanceRows", function (hooks) {
             overflow: hidden;
           }
         </style>
-        <ul class="balance-rows-test" style={{CONTAINER}} {{balanceRows images}}>
+        <ul class="balance-rows-test" style={{CONTAINER}} {{balanceRows}}>
           {{#each images key="src" as |image|}}
             <li style={{aspectRatio image}}></li>
           {{/each}}
@@ -82,7 +83,7 @@ module("Integration | Modifier | balanceRows", function (hooks) {
             overflow: hidden;
           }
         </style>
-        <div class="selector-test" style={{CONTAINER}} {{balanceRows images selector=".tile"}}>
+        <div class="selector-test" style={{CONTAINER}} {{balanceRows selector=".tile"}}>
           {{#each images key="src" as |image|}}
             <div class="tile" style={{aspectRatio image}}></div>
           {{/each}}
@@ -113,7 +114,7 @@ module("Integration | Modifier | balanceRows", function (hooks) {
             overflow: hidden;
           }
         </style>
-        <div class="nested-test" style={{CONTAINER}} {{balanceRows images selector=".tile"}}>
+        <div class="nested-test" style={{CONTAINER}} {{balanceRows selector=".tile"}}>
           {{#each images key="src" as |image|}}
             <div class="tile" style={{aspectRatio image}}>
               <div class="tile" data-nested></div>
@@ -136,5 +137,52 @@ module("Integration | Modifier | balanceRows", function (hooks) {
     nested.forEach((tile, index) => {
       assert.strictEqual(tile.dataset["row"], undefined, `nested tile ${index} is left untouched`);
     });
+  });
+
+  test("it re-balances when an item's aspect ratio changes, with no data passed", async function (assert) {
+    // The modifier takes no image data. It reads geometry from the DOM and
+    // re-runs when an item's style changes, so widening the first tile via
+    // tracked state must reflow the rows on its own.
+    class State {
+      @tracked firstRatio = 1;
+
+      get firstStyle(): ReturnType<typeof htmlSafe> {
+        return htmlSafe(`aspect-ratio:${this.firstRatio} / 1;`);
+      }
+    }
+
+    const state = new State();
+    const square = htmlSafe("aspect-ratio:1 / 1;");
+
+    await render(
+      <template>
+        <style>
+          .reflow-test .tile {
+            height: 100px;
+            overflow: hidden;
+          }
+        </style>
+        <div class="reflow-test" style={{CONTAINER}} {{balanceRows selector=".tile"}}>
+          <div class="tile" style={{state.firstStyle}}></div>
+          <div class="tile" style={{square}}></div>
+        </div>
+      </template>,
+    );
+
+    const rowsNow = () =>
+      Array.from(getRootElement().querySelectorAll<HTMLElement>(".reflow-test > .tile")).map(
+        (tile) => tile.dataset["row"],
+      );
+
+    assert.deepEqual(rowsNow(), ["0", "0"], "two 1:1 tiles fit on one row");
+
+    state.firstRatio = 6;
+    await settled();
+
+    assert.deepEqual(
+      rowsNow(),
+      ["0", "1"],
+      "widening the first tile to 6:1 pushes the second onto a new row",
+    );
   });
 });

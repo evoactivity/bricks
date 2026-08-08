@@ -19,12 +19,6 @@ export default defineConfig({
     inject: true,
     modules: { localsConvention: "camelCase" },
   },
-  // Ship the opt-in, plain (non-module) stylesheets verbatim. They aren't
-  // imported anywhere in the source, so the bundler never sees them; copy them
-  // into dist so the "./bricks-grid*.css" exports resolve.
-  copy: [{ from: "src/bricks-grid*.css", to: "dist" }],
-  // Exclude the CSS entrypoint: it's a plain stylesheet with no types, so
-  // attw's "no resolution" check doesn't apply to it.
-  attw: { profile: "esm-only", excludeEntrypoints: [/\.css$/] },
+  attw: { profile: "esm-only" },
   publint: true,
 });

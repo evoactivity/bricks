@@ -1,7 +1,7 @@
 import { ImageGrid } from "#src/index.ts";
 
+import Bento from "../components/bento.gts";
 import CssAndJs from "../components/css-and-js.gts";
-import ManualGrid from "../components/manual-grid.gts";
 import Playground from "../components/playground.gts";
 import UnknownDimensions from "../components/unknown-dimensions.gts";
 import { photos } from "../images.ts";
@@ -83,6 +83,26 @@ import { photos } from "../images.ts";
     </section>
 
     <section>
+      <h2>Modifier only (advanced)</h2>
+      <p>
+        The
+        <code>balanceRows</code>
+        modifier takes no image data. It justifies whatever direct children you give it, so it works
+        on any content, not only images. These are plain content cards, each with its own aspect
+        ratio, packed into balanced rows just like photos would be. You own the markup and the CSS
+        (the library ships none for this path);
+        <code>selector</code>
+        points the modifier at the cells. Toggle
+        <em>Balance rows</em>
+        off to see what the CSS does alone (fixed-height cards at their natural widths, with ragged
+        rows); the modifier justifies them into filled rows. The aspect ratios come from CSS
+        classes, and a container query reshapes the extreme ones as the container narrows, so drag
+        the width control to watch the cells re-pack and change shape.
+      </p>
+      <Bento />
+    </section>
+
+    <section>
       <h2>Unknown dimensions</h2>
       <p>
         These images are passed with only a
@@ -102,26 +122,6 @@ import { photos } from "../images.ts";
         size on load.
       </p>
       <UnknownDimensions />
-    </section>
-
-    <section>
-      <h2>Modifier only</h2>
-      <p>
-        The
-        <code>balanceRows</code>
-        modifier works on your own markup, without the
-        <code>ImageGrid</code>
-        component. This grid is built from plain
-        <code>&lt;div&gt;</code>s, with
-        <code>selector</code>
-        telling the modifier which elements are the items (it defaults to
-        <code>li</code>). The styling here comes from the minimal stylesheet the library ships,
-        <code>import "bricks/bricks-grid.css"</code>, which styles each direct child of
-        <code>bricks-grid</code>
-        by position. A BEM variant (<code>bricks/bricks-grid-bem.css</code>) and the do-it-yourself
-        CSS are covered in the README. Each item still supplies its own aspect ratio.
-      </p>
-      <ManualGrid />
     </section>
   </div>
 </template>

@@ -10,8 +10,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./bricks-grid.css": "./dist/bricks-grid.css",
-    "./bricks-grid-bem.css": "./dist/bricks-grid-bem.css",
     "./*": {
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
