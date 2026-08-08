@@ -13,9 +13,9 @@ An Ember library/addon created with `ember.nvp`.
 
 To build the library:
 
-~~~sh
+```sh
 pnpm build
-~~~
+```
 
 ## Features & Tooling
 
