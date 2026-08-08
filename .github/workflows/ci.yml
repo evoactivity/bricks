@@ -16,13 +16,13 @@ jobs:
     name: "Lints"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: wyvox/action-setup-pnpm@v3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: wyvox/action-setup-pnpm@d84148cd87d55adb709e92120c709b88d15bceac # v4
       - run: pnpm lint
   test:
     name: "Tests"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: wyvox/action-setup-pnpm@v3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: wyvox/action-setup-pnpm@d84148cd87d55adb709e92120c709b88d15bceac # v4
       - run: pnpm test

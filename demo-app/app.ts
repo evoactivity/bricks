@@ -5,7 +5,10 @@ import EmberApp from "ember-strict-application-resolver";
 import ApplicationTemplate from "./templates/application.gts";
 
 class Router extends EmberRouter {
-  location = "history";
+  // The demo has no routes and is served from a project path on GitHub Pages,
+  // so "none" avoids any base-URL handling. It just renders the application
+  // template.
+  location = "none";
   rootURL = "/";
 }
 

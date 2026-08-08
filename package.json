@@ -39,6 +39,7 @@
     "build": "tsdown",
     "build:test": "EMBER_ENV=test NODE_ENV=development vite build --mode development",
     "demo": "vite",
+    "demo:build": "vite build --outDir dist-demo",
     "format": "prettier --write .",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:eslint": "eslint . --cache",

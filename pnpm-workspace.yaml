@@ -1,3 +1,8 @@
+# The library is the single package, at the repo root. release-plan (and pnpm)
+# need this declared.
+packages:
+  - "."
+
 # unrs-resolver (used by eslint's TypeScript import resolver) ships prebuilt
 # binaries and only runs a build script as a native-compile fallback, so its
 # build is denied to keep installs non-interactive. Set a package to true here
